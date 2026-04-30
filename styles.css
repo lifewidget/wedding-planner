@@ -38,10 +38,16 @@
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { height: 100%; font-size: 16px; -webkit-text-size-adjust: 100%; }
+html {
+  height: 100%;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
 
 body {
   min-height: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text-body);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -926,6 +932,7 @@ select {
   background: var(--bg-card);
   padding: 20px 22px;
   position: relative;
+  min-width: 0;
 }
 
 .dash-stat-header {
@@ -1018,6 +1025,7 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: 18px 20px;
+  min-width: 0;
 }
 
 .dash-upcoming-header {
@@ -1655,10 +1663,14 @@ select {
   .add-category-form { grid-template-columns: 1fr; }
   .add-category-form > div:last-child { display: flex; gap: 8px; }
   .expense-date { display: none; }
-  .dash-stats-grid { grid-template-columns: 1fr; }
+  .dash-stats-grid { grid-template-columns: 1fr; gap: 1px; }
+  .dash-stat-card { padding: 16px 16px; }
+  .dash-stat-value { font-size: 1.375rem; }
   .dash-upcoming-grid { grid-template-columns: 1fr; }
+  .dash-upcoming-card { padding: 14px 16px; }
   .dash-countdown-number { font-size: 3.5rem; }
-  .dash-hero { padding: 28px 20px; }
+  .dash-hero { padding: 24px 16px; margin-bottom: 20px; }
+  .dash-stats-grid { margin-bottom: 20px; }
 }
 
 /* ============================================================
