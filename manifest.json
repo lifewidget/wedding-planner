@@ -1,0 +1,19 @@
+{
+  "name": "Wedding Planner",
+  "short_name": "Wedding",
+  "description": "Your complete wedding planning companion",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#EFEBE2",
+  "theme_color": "#C8200A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["lifestyle", "productivity"]
+}

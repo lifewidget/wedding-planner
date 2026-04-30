@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Your complete wedding planning companion — budget, guests, vendors, and more.">
+  <meta name="theme-color" content="#C8200A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Wedding Planner">
+
+  <title>Wedding Planner</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- Tailwind -->
+  <script src="./vendor/tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: { DEFAULT: '#C8200A', light: '#F2E6E4', dark: '#A21808' },
+          },
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Helvetica Neue', 'Arial', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body>
+
+<!-- ============================================================
+     ONBOARDING OVERLAY
+     ============================================================ -->
+<div id="onboarding" class="hidden">
+  <div class="onboarding-card">
+
+    <div class="onboarding-logo">
+      <i data-lucide="heart" style="width:22px;height:22px;color:#FFFFFF"></i>
+    </div>
+
+    <h1 class="onboarding-title">Welcome to Wedding Planner</h1>
+    <p class="onboarding-subtitle">
+      Your all-in-one planning companion — budget, guests, vendors, and everything in between.
+      Let's get you set up in under a minute.
+    </p>
+
+    <form id="onboarding-form" novalidate>
+      <div class="settings-grid-2" style="gap:16px;margin-bottom:16px">
+        <div class="form-group" style="margin-bottom:0">
+          <label for="ob-couple-name">Couple's Names</label>
+          <input type="text" id="ob-couple-name" placeholder="e.g. Sarah &amp; James" maxlength="60" autocomplete="off">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="ob-wedding-date">Wedding Date <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+          <input type="date" id="ob-wedding-date">
+        </div>
+      </div>
+
+      <div class="settings-grid-2" style="gap:16px;margin-bottom:0">
+        <div class="form-group" style="margin-bottom:0">
+          <label for="ob-budget">Total Budget <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+          <input type="number" id="ob-budget" placeholder="25000" min="0" step="500">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="ob-currency">Currency</label>
+          <select id="ob-currency">
+            <option value="USD">USD — US Dollar ($)</option>
+            <option value="EUR">EUR — Euro (€)</option>
+            <option value="GBP">GBP — British Pound (£)</option>
+            <option value="CAD">CAD — Canadian Dollar (CA$)</option>
+            <option value="AUD">AUD — Australian Dollar (A$)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="onboarding-actions">
+        <button type="button" id="btn-load-sample" class="btn btn-primary btn-onboarding-primary">
+          <i data-lucide="sparkles"></i>
+          Load with Sample Data
+        </button>
+        <button type="submit" class="btn btn-secondary btn-onboarding-secondary">
+          Start Fresh
+        </button>
+      </div>
+    </form>
+
+    <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:16px;line-height:1.5">
+      Recommended: try Sample Data first to see how everything works.<br>
+      All your data stays private — nothing leaves your device.
+    </p>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     APP SHELL
+     ============================================================ -->
+<div id="app-shell" class="hidden">
+
+  <!-- Backup Nag Banner -->
+  <div id="backup-nag" class="hidden" role="alert" aria-live="polite">
+    <i data-lucide="shield-alert"></i>
+    <span class="nag-text">
+      <strong>Tip:</strong> It's been a while since your last backup. Export one to keep your plans safe.
+    </span>
+    <div class="nag-actions">
+      <button class="btn btn-sm" id="btn-nag-export" style="background:#F5E6B8;color:#7A5C10;border:none;padding:5px 12px">
+        Export Now
+      </button>
+      <button class="btn-ghost btn-icon btn-sm" id="btn-dismiss-nag" aria-label="Dismiss">
+        <i data-lucide="x" style="width:14px;height:14px"></i>
+      </button>
+    </div>
+  </div>
+
+  <div style="display:flex;height:calc(100dvh - 0px);overflow:hidden;flex-direction:column;flex:1">
+    <div style="display:flex;flex:1;overflow:hidden">
+
+      <!-- ======================================================
+           SIDEBAR
+           ====================================================== -->
+      <aside id="sidebar" aria-label="Main navigation">
+
+        <div class="sidebar-brand">
+          <span class="sidebar-couple" id="sidebar-couple-name">Your Wedding</span>
+          <span class="sidebar-countdown hidden" id="sidebar-countdown"></span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Sections">
+          <div class="nav-section-label">Planning</div>
+
+          <button class="nav-item active" data-section="dashboard" data-label="Dashboard" aria-label="Dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            Dashboard
+          </button>
+
+          <button class="nav-item" data-section="budget" data-label="Budget" aria-label="Budget Tracker">
+            <i data-lucide="wallet"></i>
+            Budget
+          </button>
+
+          <div class="nav-section-label" style="margin-top:8px">Guests</div>
+
+          <button class="nav-item" data-section="guests" data-label="Guest List" aria-label="Guest List">
+            <i data-lucide="users"></i>
+            Guest List
+          </button>
+
+          <button class="nav-item" data-section="seating" data-label="Seating" aria-label="Seating Planner">
+            <i data-lucide="layout-grid"></i>
+            Seating
+          </button>
+
+          <button class="nav-item" data-section="gifts" data-label="Gifts" aria-label="Gift Tracker">
+            <i data-lucide="gift"></i>
+            Gifts
+          </button>
+
+          <div class="nav-section-label" style="margin-top:8px">Admin</div>
+
+          <button class="nav-item" data-section="vendors" data-label="Vendors" aria-label="Vendor Tracker">
+            <i data-lucide="briefcase"></i>
+            Vendors
+          </button>
+
+          <button class="nav-item" data-section="todos" data-label="To-Dos" aria-label="To-Do List">
+            <i data-lucide="check-square"></i>
+            To-Dos
+          </button>
+
+          <button class="nav-item" data-section="schedule" data-label="Schedule" aria-label="Day-of Schedule">
+            <i data-lucide="calendar-clock"></i>
+            Schedule
+          </button>
+
+          <div class="divider" style="margin:12px 0 8px"></div>
+
+          <button class="nav-item" data-section="settings" data-label="Settings" aria-label="Settings">
+            <i data-lucide="settings"></i>
+            Settings
+          </button>
+        </nav>
+
+      </aside>
+
+      <!-- Sidebar overlay (mobile) -->
+      <div id="sidebar-overlay" aria-hidden="true"></div>
+
+      <!-- ======================================================
+           MAIN CONTENT
+           ====================================================== -->
+      <main id="main-content" role="main">
+
+        <!-- Mobile Header -->
+        <header id="mobile-header" aria-label="Mobile navigation">
+          <button class="hamburger" id="hamburger-btn" aria-label="Open menu" aria-expanded="false">
+            <i data-lucide="menu" style="width:22px;height:22px"></i>
+          </button>
+          <h1 id="mobile-page-title">Dashboard</h1>
+          <div style="width:36px"></div>
+        </header>
+
+        <!-- ====================================================
+             DASHBOARD (Stage 2)
+             ==================================================== -->
+        <section id="section-dashboard" class="page-section" aria-label="Dashboard">
+          <div class="section-placeholder">
+            <i data-lucide="layout-dashboard"></i>
+            <h2>Dashboard</h2>
+            <p>Your wedding at a glance — budget summary, guest count, upcoming tasks, and the big countdown.</p>
+          </div>
+        </section>
+
+        <!-- ====================================================
+             BUDGET (Stage 2)
+             ==================================================== -->
+        <section id="section-budget" class="page-section hidden" aria-label="Budget Tracker">
+          <div class="section-placeholder">
+            <i data-lucide="wallet"></i>
+            <h2>Budget Tracker</h2>
+            <p>Track every dollar — planned vs. spent per category, with a visual breakdown chart.</p>
+          </div>
+        </section>
+
+        <!-- ====================================================
+             GUESTS (Stage 3)
+             ==================================================== -->
+        <section id="section-guests" class="page-section hidden" aria-label="Guest List">
+          <div class="section-placeholder">
+            <i data-lucide="users"></i>
+            <h2>Guest List</h2>
+            <p>Manage RSVPs, meal choices, plus-ones, and table assignments for all your guests.</p>
+          </div>
+        </section>
+
+        <!-- ====================================================
+             SEATING (Stage 3)
+             ==================================================== -->
+        <section id="section-seating" class="page-section hidden" aria-label="Seating Planner">
+          <div class="section-placeholder">
+            <i data-lucide="layout-grid"></i>
+            <h2>Seating Planner</h2>
+            <p>Arrange tables, track capacity, and assign guests — all in one view.</p>
+          </div>
+        </section>
+
+        <!-- ====================================================
+             GIFTS (Stage 5)
+             ==================================================== -->
+        <section id="section-gifts" class="page-section hidden" aria-label="Gift Tracker">
+          <div class="section-placeholder">
+            <i data-lucide="gift"></i>
+            <h2>Gift Tracker</h2>
+            <p>Log gifts received and track which thank-you notes still need to be sent.</p>
+          </div>
+        </section>
+
+        <!-- ====================================================
+             VENDORS (Stage 4)
+             ==================================================== -->
+        <section id="section-vendors" class="page-section hidden" aria-label="Vendor Tracker">
+          <div class="section-placeholder">
+            <i data-lucide="briefcase"></i>
+            <h2>Vendor Tracker</h2>
+            <p>Keep all your vendor contacts, contracts, deposits, and payment due dates in one place.</p>
+          </div>
+        </section>
+
+        <!-- ====================================================
+             TO-DOs (Stage 4)
+             ==================================================== -->
+        <section id="section-todos" class="page-section hidden" aria-label="To-Do List">
+          <div class="section-placeholder">
+            <i data-lucide="check-square"></i>
+            <h2>To-Do List</h2>
+            <p>80+ pre-loaded tasks organized by timeline, from 12 months out to the morning of your wedding.</p>
+          </div>
+        </section>
+
+        <!-- ====================================================
+             SCHEDULE (Stage 5)
+             ==================================================== -->
+        <section id="section-schedule" class="page-section hidden" aria-label="Ceremony Schedule">
+          <div class="section-placeholder">
+            <i data-lucide="calendar-clock"></i>
+            <h2>Day-of Schedule</h2>
+            <p>Your complete wedding day run sheet — timeline, locations, and who's responsible for what.</p>
+          </div>
+        </section>
+
+        <!-- ====================================================
+             SETTINGS (fully built — Stage 1)
+             ==================================================== -->
+        <section id="section-settings" class="page-section hidden" aria-label="Settings">
+          <!-- Rendered by Settings.render() in app.js -->
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL CONTAINER
+     ============================================================ -->
+<div id="modal-container" aria-live="assertive"></div>
+
+<!-- ============================================================
+     CDN SCRIPTS
+     ============================================================ -->
+<!-- Lucide Icons -->
+<script src="./vendor/lucide.js"></script>
+<!-- Chart.js -->
+<script src="./vendor/chart.min.js"></script>
+<!-- App -->
+<script src="./app.js"></script>
+
+<script>
+  // Initialize icons for static HTML elements (dynamic ones are initialized per-render)
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+  });
+</script>
+
+</body>
+</html>
